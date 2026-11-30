@@ -172,7 +172,7 @@ private extension WhatsNewView {
             VStack(
                 spacing: self.layout.contentSpacing
             ) {
-                self.title
+                self.header
                 // Feature List
                 VStack(
                     alignment: .leading,
@@ -224,6 +224,20 @@ private extension WhatsNewView {
 // MARK: - Title
 
 private extension WhatsNewView {
+
+    var header: some View {
+        VStack(spacing: 36) {
+            if let appIcon = self.whatsNew.appIcon {
+                appIcon
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 80, height: 80)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            self.title
+        }
+    }
 
     var usesIOSDesign: Bool {
         #if os(iOS)

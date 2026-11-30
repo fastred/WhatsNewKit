@@ -304,6 +304,8 @@ let whatsnew = WhatsNew(
     version: "1.0.0",
     // The title that is shown at the top
     title: "What's New",
+    // Optional artwork from an image set in your app's asset catalog
+    appIcon: Image("ReleaseNotesIcon"),
     // The features you want to showcase
     features: [
         WhatsNew.Feature(
@@ -333,6 +335,8 @@ let whatsnew = WhatsNew(
     )
 )
 ```
+
+The app icon is centered above the title. Supply your app icon artwork in an image set such as `ReleaseNotesIcon`, or omit `appIcon` to show only the title.
 
 ### WhatsNew.Version
 

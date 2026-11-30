@@ -36,6 +36,7 @@ extension App: WhatsNewCollectionProvider {
         WhatsNew(
             version: "1.0.0",
             title: "WhatsNewKit",
+            appIcon: Image("ReleaseNotesIcon"),
             features: [
                 .init(
                     image: .init(

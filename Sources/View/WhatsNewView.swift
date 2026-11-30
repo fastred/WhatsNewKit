@@ -17,11 +17,6 @@ public struct WhatsNewView {
     private let layout: WhatsNew.Layout
 
     private let usesPresentationBackground: Bool
-
-    #if os(iOS)
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    #endif
     
     /// The View that is presented by the SecondaryAction
     @State
@@ -150,27 +145,18 @@ private extension WhatsNewView {
     @ViewBuilder
     var contentView: some View {
         #if os(iOS)
-        let inlineActions = self.verticalSizeClass == .compact || self.dynamicTypeSize.isAccessibilitySize
-        self.scrollView(inlineActions: inlineActions)
-            .safeAreaBar(edge: .bottom, spacing: 0) {
-                if !inlineActions {
-                    self.footerWithPadding
-                }
-            }
+        self.scrollView.safeAreaBar(edge: .bottom, spacing: 0) {
+            self.footerWithPadding
+        }
         #else
-        ZStack {
-            self.scrollView()
-            VStack {
-                Spacer()
-                self.footerWithPadding
-            }
-            .edgesIgnoringSafeArea(.bottom)
+        self.scrollView.safeAreaInset(edge: .bottom, spacing: 0) {
+            self.footerWithPadding
         }
         #endif
     }
     
     /// The content ScrollView.
-    func scrollView(inlineActions: Bool = false) -> some View {
+    var scrollView: some View {
         ScrollView(
             .vertical,
             showsIndicators: self.layout.showsScrollViewIndicators
@@ -203,9 +189,6 @@ private extension WhatsNewView {
                     .bottom,
                     self.layout.scrollViewBottomContentInset
                 )
-            if inlineActions {
-                self.footerWithPadding
-            }
         }
         #if os(iOS)
         .scrollBounceBehavior(.basedOnSize, axes: .vertical)

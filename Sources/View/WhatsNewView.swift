@@ -16,7 +16,7 @@ public struct WhatsNewView {
     /// The WhatsNew Layout
     private let layout: WhatsNew.Layout
 
-    private let usesSheetToolbar: Bool
+    private let usesPresentationBackground: Bool
 
     #if os(iOS)
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -47,7 +47,7 @@ public struct WhatsNewView {
             whatsNew: whatsNew,
             versionStore: versionStore,
             layout: layout,
-            usesSheetToolbar: false
+            usesPresentationBackground: false
         )
     }
 
@@ -55,12 +55,12 @@ public struct WhatsNewView {
         whatsNew: WhatsNew,
         versionStore: WhatsNewVersionStore?,
         layout: WhatsNew.Layout,
-        usesSheetToolbar: Bool
+        usesPresentationBackground: Bool
     ) {
         self.whatsNew = whatsNew
         self.whatsNewVersionStore = versionStore
         self.layout = layout
-        self.usesSheetToolbar = usesSheetToolbar
+        self.usesPresentationBackground = usesPresentationBackground
     }
     
 }
@@ -93,7 +93,7 @@ private extension WhatsNewView {
     @ViewBuilder
     var presentationWithBackground: some View {
         if let color = self.whatsNew.sheetBackgroundColor,
-           self.usesSheetToolbar,
+           self.usesPresentationBackground,
            #available(macOS 13.3, *) {
             self.presentationContent.presentationBackground(color)
         } else {
@@ -106,31 +106,17 @@ private extension WhatsNewView {
     @ViewBuilder
     var presentationContent: some View {
         #if os(iOS)
-        if self.usesSheetToolbar {
-            NavigationStack {
-                self.contentView
-                    .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            self.closeButton
-                        }
-                    }
-            }
-        } else {
-            self.contentView.safeAreaBar(edge: .top, alignment: .trailing, spacing: 0) {
-                self.closeButton
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.large)
-                    .padding(.vertical, 4)
-                    .padding(.horizontal, 20)
-            }
+        self.contentView.safeAreaInset(edge: .top, alignment: .trailing, spacing: 0) {
+            self.closeButton
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
+                .padding([.top, .trailing], 20)
+                .padding(.bottom, 4)
         }
         #else
         self.contentView.overlay(alignment: .topTrailing) {
             self.closeButton
-                .padding(.top, 16)
-                .padding(.trailing, 20)
+                .padding([.top, .trailing], 20)
         }
         #endif
     }
@@ -140,6 +126,9 @@ private extension WhatsNewView {
         #if os(iOS)
         Button(role: .close, action: self.performPrimaryDismissAction) {
             Image(systemName: "xmark")
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 48, height: 48)
+                .contentShape(Circle())
         }
         .accessibilityLabel("Close")
         #else

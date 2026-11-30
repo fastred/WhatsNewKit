@@ -70,7 +70,7 @@ private struct ManualWhatsNewSheetViewModifier: ViewModifier {
                         whatsNew: whatsNew,
                         versionStore: self.versionStore,
                         layout: self.layout,
-                        usesSheetToolbar: true
+                        usesPresentationBackground: true
                     )
                 }
             }
@@ -149,7 +149,7 @@ private struct AutomaticWhatsNewSheetViewModifier: ViewModifier {
                 whatsNew: whatsNew,
                 versionStore: self.whatsNewEnvironment.whatsNewVersionStore,
                 layout: self.layout ?? self.whatsNewEnvironment.defaultLayout,
-                usesSheetToolbar: true
+                usesPresentationBackground: true
             )
         }
     }

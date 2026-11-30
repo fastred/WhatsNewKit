@@ -112,13 +112,13 @@ private extension WhatsNewView {
                     .toolbarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button(role: .close, action: self.performPrimaryDismissAction)
+                            self.closeButton
                         }
                     }
             }
         } else {
             self.contentView.safeAreaBar(edge: .top, alignment: .trailing, spacing: 0) {
-                Button(role: .close, action: self.performPrimaryDismissAction)
+                self.closeButton
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
                     .controlSize(.large)
@@ -135,9 +135,14 @@ private extension WhatsNewView {
         #endif
     }
 
-    #if !os(iOS)
     /// The close button that performs the primary dismiss action.
     var closeButton: some View {
+        #if os(iOS)
+        Button(role: .close, action: self.performPrimaryDismissAction) {
+            Image(systemName: "xmark")
+        }
+        .accessibilityLabel("Close")
+        #else
         Button(
             action: self.performPrimaryDismissAction
         ) {
@@ -149,8 +154,8 @@ private extension WhatsNewView {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
+        #endif
     }
-    #endif
     
     /// The WhatsNew content view with platform-specific footer presentation.
     @ViewBuilder

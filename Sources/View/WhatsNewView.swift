@@ -71,7 +71,7 @@ extension WhatsNewView: View {
     
     /// The content and behavior of the view.
     public var body: some View {
-        self.presentationContent
+        self.presentationWithBackground
         .sheet(
             item: self.$secondaryActionPresentedView,
             content: { $0.view }
@@ -89,6 +89,19 @@ extension WhatsNewView: View {
 // MARK: - ContentView
 
 private extension WhatsNewView {
+
+    @ViewBuilder
+    var presentationWithBackground: some View {
+        if let color = self.whatsNew.sheetBackgroundColor,
+           self.usesSheetToolbar,
+           #available(macOS 13.3, *) {
+            self.presentationContent.presentationBackground(color)
+        } else {
+            self.presentationContent.background {
+                self.whatsNew.sheetBackgroundColor?.ignoresSafeArea()
+            }
+        }
+    }
 
     @ViewBuilder
     var presentationContent: some View {

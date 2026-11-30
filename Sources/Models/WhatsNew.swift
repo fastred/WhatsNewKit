@@ -15,6 +15,9 @@ public struct WhatsNew {
 
     /// Optional app icon artwork displayed above the title.
     public var appIcon: Image?
+
+    /// The sheet background color. A `nil` value uses the system background.
+    public var sheetBackgroundColor: Color?
     
     /// The Features
     public var features: [Feature]
@@ -60,9 +63,31 @@ public struct WhatsNew {
         primaryAction: PrimaryAction = .init(),
         secondaryAction: SecondaryAction? = nil
     ) {
+        self.init(
+            version: version,
+            title: title,
+            appIcon: appIcon,
+            sheetBackgroundColor: nil,
+            features: features,
+            primaryAction: primaryAction,
+            secondaryAction: secondaryAction
+        )
+    }
+
+    /// Creates release notes with a custom sheet background color and optional app icon.
+    public init(
+        version: Version = .current(),
+        title: Title,
+        appIcon: Image? = nil,
+        sheetBackgroundColor: Color?,
+        features: [Feature],
+        primaryAction: PrimaryAction = .init(),
+        secondaryAction: SecondaryAction? = nil
+    ) {
         self.version = version
         self.title = title
         self.appIcon = appIcon
+        self.sheetBackgroundColor = sheetBackgroundColor
         self.features = features
         self.primaryAction = primaryAction
         self.secondaryAction = secondaryAction

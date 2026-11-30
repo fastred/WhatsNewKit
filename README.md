@@ -306,6 +306,8 @@ let whatsnew = WhatsNew(
     title: "What's New",
     // Optional artwork from an image set in your app's asset catalog
     appIcon: Image("ReleaseNotesIcon"),
+    // Optional background color from your app's asset catalog
+    sheetBackgroundColor: Color("ReleaseNotesBackground"),
     // The features you want to showcase
     features: [
         WhatsNew.Feature(
@@ -337,6 +339,8 @@ let whatsnew = WhatsNew(
 ```
 
 The app icon is centered above the title. Supply your app icon artwork in an image set such as `ReleaseNotesIcon`, or omit `appIcon` to show only the title.
+
+Use `sheetBackgroundColor` to customize the sheet background. Omit it or pass `nil` to use the system background.
 
 ### WhatsNew.Version
 

@@ -4,19 +4,21 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - "Package.swift"
       - "Example/**"
       - "Sources/**"
   pull_request:
     paths:
+      - "Package.swift"
       - "Example/**"
       - "Sources/**"
 
 jobs:
   build:
     name: Build iOS example project
-    runs-on: macos-14
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v2
       - name: Build
-        run: xcodebuild build -project Example/Example.xcodeproj -scheme Example -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 14'
+        run: xcodebuild build -project Example/Example.xcodeproj -scheme Example -destination 'generic/platform=iOS Simulator'

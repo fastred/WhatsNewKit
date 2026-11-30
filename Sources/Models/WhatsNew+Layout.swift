@@ -45,17 +45,35 @@ public extension WhatsNew {
         /// The corner radius of the primary action button
         public var footerPrimaryActionButtonCornerRadius: CGFloat
         
-        /// The footer visual effect view padding
+        /// Retained for source compatibility with layouts configured for the legacy iOS footer.
         public var footerVisualEffectViewPadding: EdgeInsets
+
+        @usableFromInline
+        static var defaultContentSpacing: CGFloat {
+            #if os(iOS)
+            28
+            #else
+            60
+            #endif
+        }
+
+        @usableFromInline
+        static var defaultContentPadding: EdgeInsets {
+            #if os(iOS)
+            .init(top: 24, leading: 0, bottom: 0, trailing: 0)
+            #else
+            .init(top: 65, leading: 0, bottom: 0, trailing: 0)
+            #endif
+        }
         
         // MARK: Initializer
         
         /// Creates a new instance of `WhatsNew.Layout`
         /// - Parameters:
         ///   - showsScrollViewIndicators: A Boolean value if the scroll view indicator should be visible. Default value `false`
-        ///   - scrollViewBottomContentInset: The scroll view bottom content inset. Default value `150`
-        ///   - contentSpacing: The content spacing. Default value `60`
-        ///   - contentPadding: The content padding. Default value `top: 65`
+        ///   - scrollViewBottomContentInset: The scroll view bottom content inset. Default value `20`
+        ///   - contentSpacing: The content spacing. Defaults to `28` on iOS and `60` elsewhere.
+        ///   - contentPadding: The content padding. The top inset defaults to `24` on iOS and `65` elsewhere.
         ///   - featureListSpacing: The feature list spacing. Default value `25`
         ///   - featureListPadding: The feature list padding. Default value `leading: 15`
         ///   - featureImageWidth: The feature image width. Default value `40`
@@ -63,12 +81,12 @@ public extension WhatsNew {
         ///   - featureVerticalSpacing: The feature vertical spacing. Default value `2`
         ///   - footerActionSpacing: The footer action spacing. Default value `15`
         ///   - footerPrimaryActionButtonCornerRadius: The corner radius of the primary action button. Default value `14`
-        ///   - footerVisualEffectViewPadding: The footer visual effect view padding. Default value `top: -10`
+        ///   - footerVisualEffectViewPadding: Retained for source compatibility with legacy iOS layouts.
         public init(
             showsScrollViewIndicators: Bool = false,
             scrollViewBottomContentInset: CGFloat = 20,
-            contentSpacing: CGFloat = 60,
-            contentPadding: EdgeInsets = .init(top: 65, leading: 0, bottom: 0, trailing: 0),
+            contentSpacing: CGFloat = Layout.defaultContentSpacing,
+            contentPadding: EdgeInsets = Layout.defaultContentPadding,
             featureListSpacing: CGFloat = 25,
             featureListPadding: EdgeInsets = .init(top: 0, leading: 15, bottom: 0, trailing: 0),
             featureImageWidth: CGFloat = 40,

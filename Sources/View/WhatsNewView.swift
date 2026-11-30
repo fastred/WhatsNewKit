@@ -15,6 +15,13 @@ public struct WhatsNewView {
     
     /// The WhatsNew Layout
     private let layout: WhatsNew.Layout
+
+    private let usesSheetToolbar: Bool
+
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #endif
     
     /// The View that is presented by the SecondaryAction
     @State
@@ -36,9 +43,24 @@ public struct WhatsNewView {
         versionStore: WhatsNewVersionStore? = nil,
         layout: WhatsNew.Layout = .default
     ) {
+        self.init(
+            whatsNew: whatsNew,
+            versionStore: versionStore,
+            layout: layout,
+            usesSheetToolbar: false
+        )
+    }
+
+    init(
+        whatsNew: WhatsNew,
+        versionStore: WhatsNewVersionStore?,
+        layout: WhatsNew.Layout,
+        usesSheetToolbar: Bool
+    ) {
         self.whatsNew = whatsNew
         self.whatsNewVersionStore = versionStore
         self.layout = layout
+        self.usesSheetToolbar = usesSheetToolbar
     }
     
 }
@@ -49,14 +71,7 @@ extension WhatsNewView: View {
     
     /// The content and behavior of the view.
     public var body: some View {
-        self.contentView
-        .overlay(
-            alignment: .topTrailing
-        ) {
-            self.closeButton
-                .padding(.top, 16)
-                .padding(.trailing, 20)
-        }
+        self.presentationContent
         .sheet(
             item: self.$secondaryActionPresentedView,
             content: { $0.view }
@@ -74,7 +89,40 @@ extension WhatsNewView: View {
 // MARK: - ContentView
 
 private extension WhatsNewView {
-    
+
+    @ViewBuilder
+    var presentationContent: some View {
+        #if os(iOS)
+        if self.usesSheetToolbar {
+            NavigationStack {
+                self.contentView
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(role: .close, action: self.performPrimaryDismissAction)
+                        }
+                    }
+            }
+        } else {
+            self.contentView.safeAreaBar(edge: .top, alignment: .trailing, spacing: 0) {
+                Button(role: .close, action: self.performPrimaryDismissAction)
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.large)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 20)
+            }
+        }
+        #else
+        self.contentView.overlay(alignment: .topTrailing) {
+            self.closeButton
+                .padding(.top, 16)
+                .padding(.trailing, 20)
+        }
+        #endif
+    }
+
+    #if !os(iOS)
     /// The close button that performs the primary dismiss action.
     var closeButton: some View {
         Button(
@@ -89,33 +137,22 @@ private extension WhatsNewView {
         .buttonStyle(.plain)
         .accessibilityLabel("Close")
     }
+    #endif
     
     /// The WhatsNew content view with platform-specific footer presentation.
     @ViewBuilder
     var contentView: some View {
         #if os(iOS)
-        if #available(iOS 26.0, *) {
-            self.scrollView
-                .safeAreaBar(
-                    edge: .bottom,
-                    alignment: .center,
-                    spacing: .zero
-                ) {
+        let inlineActions = self.verticalSizeClass == .compact || self.dynamicTypeSize.isAccessibilitySize
+        self.scrollView(inlineActions: inlineActions)
+            .safeAreaBar(edge: .bottom, spacing: 0) {
+                if !inlineActions {
                     self.footerWithPadding
                 }
-        } else if #available(iOS 15.0, *) {
-            self.scrollView
-                .safeAreaInset(
-                    edge: .bottom,
-                    alignment: .center,
-                    spacing: .zero
-                ) {
-                    self.footerWithLegacyBlur
-                }
-        }
+            }
         #else
         ZStack {
-            self.scrollView
+            self.scrollView()
             VStack {
                 Spacer()
                 self.footerWithPadding
@@ -126,7 +163,7 @@ private extension WhatsNewView {
     }
     
     /// The content ScrollView.
-    var scrollView: some View {
+    func scrollView(inlineActions: Bool = false) -> some View {
         ScrollView(
             .vertical,
             showsIndicators: self.layout.showsScrollViewIndicators
@@ -135,7 +172,6 @@ private extension WhatsNewView {
             VStack(
                 spacing: self.layout.contentSpacing
             ) {
-                // Title
                 self.title
                 // Feature List
                 VStack(
@@ -160,9 +196,12 @@ private extension WhatsNewView {
                     .bottom,
                     self.layout.scrollViewBottomContentInset
                 )
+            if inlineActions {
+                self.footerWithPadding
+            }
         }
         #if os(iOS)
-        .alwaysBounceVertical(false)
+        .scrollBounceBehavior(.basedOnSize, axes: .vertical)
         #endif
     }
     
@@ -172,17 +211,6 @@ private extension WhatsNewView {
             .modifier(FooterPadding())
     }
     
-    /// The footer with legacy visual effect background.
-    var footerWithLegacyBlur: some View {
-        self.footerWithPadding
-            .background(
-                UIVisualEffectView
-                    .Representable()
-                    .edgesIgnoringSafeArea(.horizontal)
-                    .padding(self.layout.footerVisualEffectViewPadding)
-            )
-    }
-
     func performPrimaryDismissAction() {
         // Invoke HapticFeedback, if available
         self.whatsNew.primaryAction.hapticFeedback?()
@@ -196,15 +224,37 @@ private extension WhatsNewView {
 // MARK: - Title
 
 private extension WhatsNewView {
-    
+
+    var usesIOSDesign: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
+    }
+
     /// The Title View
+    @ViewBuilder
     var title: some View {
-        Text(
+        let text = Text(
             whatsNewText: self.whatsNew.title.text
         )
-        .font(.largeTitle.bold())
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+            .fixedSize(horizontal: false, vertical: true)
+
+        if self.usesIOSDesign {
+            text
+                .font(.title2.bold())
+                .multilineTextAlignment(.leading)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(FeaturesPadding())
+                .padding(.leading, self.layout.featureListPadding.leading)
+                .padding(.trailing, self.layout.featureListPadding.trailing)
+        } else {
+            text
+                .font(.largeTitle.bold())
+                .multilineTextAlignment(.center)
+        }
     }
     
 }
@@ -233,13 +283,13 @@ private extension WhatsNewView {
                 Text(
                     whatsNewText: feature.title
                 )
-                .font(.subheadline.weight(.semibold))
+                .font(self.usesIOSDesign ? .headline : .subheadline.weight(.semibold))
                 .foregroundColor(.primary)
                 .fixedSize(horizontal: false, vertical: true)
                 Text(
                     whatsNewText: feature.subtitle
                 )
-                .font(.subheadline)
+                .font(self.usesIOSDesign ? .body : .subheadline)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -279,6 +329,10 @@ private extension WhatsNewView {
                     Text(
                         whatsNewText: secondaryAction.title
                     )
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: self.usesIOSDesign)
+                    .frame(minHeight: self.usesIOSDesign ? 44 : nil)
+                    .contentShape(Rectangle())
                 }
                 #if os(macOS)
                 .buttonStyle(
@@ -287,24 +341,39 @@ private extension WhatsNewView {
                 #endif
                 .foregroundColor(secondaryAction.foregroundColor)
             }
-            // Primary Action Button
-            Button(
-                action: self.performPrimaryDismissAction
-            ) {
-                Text(
-                    whatsNewText: self.whatsNew.primaryAction.title
-                )
-            }
-            .buttonStyle(
-                PrimaryButtonStyle(
-                    primaryAction: self.whatsNew.primaryAction,
-                    layout: self.layout
-                )
-            )
-            #if os(macOS)
-            .keyboardShortcut(.defaultAction)
-            #endif
+            self.primaryButton
         }
+    }
+
+    @ViewBuilder
+    var primaryButton: some View {
+        #if os(iOS)
+        let action = self.whatsNew.primaryAction
+        let button = Button(action: self.performPrimaryDismissAction) {
+            Text(whatsNewText: action.title)
+                .font(.headline)
+                .foregroundColor(action.foregroundColor == .white ? nil : action.foregroundColor)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glassProminent)
+        .controlSize(.large)
+
+        if action.backgroundColor == .accentColor {
+            button
+        } else {
+            button.tint(action.backgroundColor)
+        }
+        #else
+        Button(action: self.performPrimaryDismissAction) {
+            Text(whatsNewText: self.whatsNew.primaryAction.title)
+        }
+        .buttonStyle(PrimaryButtonStyle(primaryAction: self.whatsNew.primaryAction, layout: self.layout))
+        #if os(macOS)
+        .keyboardShortcut(.defaultAction)
+        #endif
+        #endif
     }
     
 }

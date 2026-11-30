@@ -5,7 +5,7 @@ import PackageDescription
 let package = Package(
     name: "WhatsNewKit",
     platforms: [
-        .iOS(.v15),
+        .iOS("26.0"),
         .macOS(.v13),
         .visionOS(.v1)
     ],

@@ -64,6 +64,8 @@ struct ContentView: View {
 
 ## Installation
 
+Minimum deployment targets are iOS 26, macOS 13, and visionOS 1. Build with Xcode 26 or later.
+
 ### Swift Package Manager
 
 To integrate using Apple's [Swift Package Manager](https://swift.org/package-manager/), add the following as a dependency to your `Package.swift`:
@@ -365,7 +367,7 @@ let title = WhatsNew.Title(
     foregroundColor: .primary
 )
 
-// On >= iOS 15 initialize with AttributedString using Markdown
+// Initialize with AttributedString using Markdown
 let title = WhatsNew.Title(
     text: try AttributedString(
         markdown: "What's **New**"
